@@ -27,7 +27,7 @@
 
 **shuita-ai-price** connects AI assistants to [水獭 shuita.xyz](https://shuita.xyz), a price tracker for AI subscriptions and accounts sold through Chinese card shops (发卡网), independent stores and Telegram bots. Ask your assistant *"What's the cheapest ChatGPT Plus top-up right now?"* and it answers with verified in-stock prices, the shop that has them, and when each price was last checked.
 
-- <!-- stats:en:start -->**164 verified shops · 13057 in-stock listings · 70+ products** (refreshed daily; `get_site_stats` returns live numbers).<!-- stats:en:end -->
+- <!-- stats:en:start -->**163 verified shops · 13184 in-stock listings · 70+ products** (refreshed daily; `get_site_stats` returns live numbers).<!-- stats:en:end -->
 - **Updated hourly.** Every shop is scanned in full at least twice a day (Liandong shops every 3 hours), and the top-ranked offers for each product are rechecked every hour.
 - **Verified prices, not ads.** Prices come from the shops' own storefronts and count only in-stock items. Telegram broadcast prices are shown separately and marked unverified.
 - **The price you actually pay.** CNY price including the cheapest Alipay / WeChat payment fee, plus a separate USDT price when paying in crypto is cheaper.
@@ -101,7 +101,7 @@ The server uses `/api/mcp/index.json` for the product catalog and site stats, `/
 | :--- | :--- | :--- |
 | 价格来源 | 店铺前台货架实价，只算有货 | 群发广告价，常是引流虚标 |
 | 价格口径 | 人民币到手价（标价 + 最便宜的支付宝 / 微信手续费），USDT 更便宜时另列 | 标价，结算时才看到手续费 |
-| 覆盖范围 | <!-- stats:zh:start -->164 家店铺、13057 件在售商品、70+ 种产品<!-- stats:zh:end --> | 看到哪家算哪家 |
+| 覆盖范围 | <!-- stats:zh:start -->163 家店铺、13184 件在售商品、70+ 种产品<!-- stats:zh:end --> | 看到哪家算哪家 |
 | 时效 | 每小时更新，每条报价标明「N 分钟前核验」 | 不知道价格是不是过期了 |
 | 历史走势 | 近 30 天每日可买最低价 | 无 |
 
@@ -149,52 +149,52 @@ MCP 负责查数据，Skill 负责解读：规格差异、报价口径和风险�
 ### 每日行情快照
 
 <!-- snapshot:start -->
-数据时间：2026-12-10 23:36（北京时间），每天自动从 [shuita.xyz/llms.txt](https://shuita.xyz/llms.txt) 刷新。只作量级参考，实时价格以 MCP 返回或商品页为准。「低至」是公开有货店铺里的最低人民币到手价；同一产品的低价往往对应短效、拼车或短质保等不同规格。
+数据时间：2026-12-12 00:37（北京时间），每天自动从 [shuita.xyz/llms.txt](https://shuita.xyz/llms.txt) 刷新。只作量级参考，实时价格以 MCP 返回或商品页为准。「低至」是公开有货店铺里的最低人民币到手价；同一产品的低价往往对应短效、拼车或短质保等不同规格。
 
 | 产品 | SKU | 低至 | 店内最高 | 在售店铺 | 美区官方月价 |
 | :--- | :--- | ---: | ---: | ---: | ---: |
-| [ChatGPT Plus 月付直充](https://shuita.xyz/sku/gpt_plus_topup) | `gpt_plus_topup` | ¥105.7 | ¥180 | 128 | $20 |
-| [ChatGPT Plus 月付成品号（GPT 成品号）](https://shuita.xyz/sku/gpt_plus_month) | `gpt_plus_month` | ¥50 | ¥109 | 80 | $20 |
-| [ChatGPT Go 订阅充值](https://shuita.xyz/sku/gpt_go) | `gpt_go` | ¥27.5 | ¥78 | 74 | $8 |
-| [ChatGPT Pro 100 账号](https://shuita.xyz/sku/gpt_pro_5x) | `gpt_pro_5x` | ¥583 | ¥780 | 118 | $100 |
-| [ChatGPT Pro 200 账号](https://shuita.xyz/sku/gpt_pro_20x) | `gpt_pro_20x` | ¥836.86 | ¥1600 | 125 | $200 |
-| [ChatGPT Pro 500 账号](https://shuita.xyz/sku/gpt_pro_500) | `gpt_pro_500` | ¥2472 | ¥3772.38 | 98 | — |
-| [ChatGPT Plus 短效账号（GPT 日抛号）](https://shuita.xyz/sku/gpt_plus_short) | `gpt_plus_short` | ¥5.5 | ¥88 | 66 | — |
-| [ChatGPT Team Business 正规席位](https://shuita.xyz/sku/gpt_team_seat) | `gpt_team_seat` | ¥30.9 | ¥206 | 35 | $25 |
-| [ChatGPT Team 5X 非轮转账号](https://shuita.xyz/sku/gpt_team_nonrotation) | `gpt_team_nonrotation` | ¥37.93 | ¥64.89 | 20 | — |
-| [ChatGPT Team 5X 轮换短时席位](https://shuita.xyz/sku/gpt_team_rotation) | `gpt_team_rotation` | ¥13.38 | ¥97.5 | 22 | — |
-| [ChatGPT Team 10X 车位](https://shuita.xyz/sku/gpt_team_10x) | `gpt_team_10x` | ¥10 | ¥55.48 | 29 | — |
-| [OpenAI Codex 额度充值](https://shuita.xyz/sku/codex_credit) | `codex_credit` | ¥7 | ¥129 | 59 | — |
-| [Claude Pro 会员直充](https://shuita.xyz/sku/claude_pro) | `claude_pro` | ¥138 | ¥528 | 51 | $20 |
-| [Claude Max 5X 会员订阅](https://shuita.xyz/sku/claude_5x) | `claude_5x` | ¥760 | ¥1403.85 | 41 | $100 |
-| [Claude Max 20X 会员订阅](https://shuita.xyz/sku/claude_20x) | `claude_20x` | ¥1480 | ¥2400 | 40 | $200 |
-| [Claude Team 团队席位](https://shuita.xyz/sku/claude_team) | `claude_team` | ¥1030 | ¥1453.59 | 15 | $25 |
-| [Claude KYC 身份认证服务](https://shuita.xyz/sku/claude_kyc) | `claude_kyc` | ¥41.2 | ¥249.26 | 39 | — |
-| [Gemini Pro 正规月卡直充与代充](https://shuita.xyz/sku/gemini_pro) | `gemini_pro` | ¥72.06 | ¥407.2 | 64 | $19.99 |
-| [Gemini Ultra 会员账号](https://shuita.xyz/sku/gemini_ultra) | `gemini_ultra` | ¥51.5 | ¥1699.5 | 73 | $99.99 |
-| [Google Antigravity 反重力账号](https://shuita.xyz/sku/antigravity) | `antigravity` | ¥22 | ¥156.25 | 14 | — |
-| [SuperGrok / Grok Premium 会员](https://shuita.xyz/sku/grok_super) | `grok_super` | ¥124.63 | ¥289.43 | 55 | $30 |
-| [SuperGrok 15x 会员](https://shuita.xyz/sku/grok_super_15x) | `grok_super_15x` | ¥412.7 | ¥1028.97 | 49 | — |
-| [SuperGrok Heavy / Grok Ultra 会员](https://shuita.xyz/sku/grok_heavy) | `grok_heavy` | ¥650 | ¥2160 | 43 | $300 |
+| [ChatGPT Plus 月付直充](https://shuita.xyz/sku/gpt_plus_topup) | `gpt_plus_topup` | ¥85 | ¥180 | 127 | $20 |
+| [ChatGPT Plus 月付成品号（GPT 成品号）](https://shuita.xyz/sku/gpt_plus_month) | `gpt_plus_month` | ¥50 | ¥109 | 77 | $20 |
+| [ChatGPT Go 订阅充值](https://shuita.xyz/sku/gpt_go) | `gpt_go` | ¥27.5 | ¥78 | 71 | $8 |
+| [ChatGPT Pro 100 账号](https://shuita.xyz/sku/gpt_pro_5x) | `gpt_pro_5x` | ¥581 | ¥780 | 115 | $100 |
+| [ChatGPT Pro 200 账号](https://shuita.xyz/sku/gpt_pro_20x) | `gpt_pro_20x` | ¥888.36 | ¥1600 | 122 | $200 |
+| [ChatGPT Pro 500 账号](https://shuita.xyz/sku/gpt_pro_500) | `gpt_pro_500` | ¥2472 | ¥3772.38 | 94 | — |
+| [ChatGPT Plus 短效账号（GPT 日抛号）](https://shuita.xyz/sku/gpt_plus_short) | `gpt_plus_short` | ¥5.13 | ¥58 | 67 | — |
+| [ChatGPT Team Business 正规席位](https://shuita.xyz/sku/gpt_team_seat) | `gpt_team_seat` | ¥30.9 | ¥206 | 32 | $25 |
+| [ChatGPT Team 5X 非轮转账号](https://shuita.xyz/sku/gpt_team_nonrotation) | `gpt_team_nonrotation` | ¥27.5 | ¥41.82 | 29 | — |
+| [ChatGPT Team 5X 轮换短时席位](https://shuita.xyz/sku/gpt_team_rotation) | `gpt_team_rotation` | ¥25.21 | ¥40.17 | 29 | — |
+| [ChatGPT Team 10X 车位](https://shuita.xyz/sku/gpt_team_10x) | `gpt_team_10x` | ¥12.05 | ¥241.78 | 38 | — |
+| [OpenAI Codex 额度充值](https://shuita.xyz/sku/codex_credit) | `codex_credit` | ¥7 | ¥129 | 57 | — |
+| [Claude Pro 会员直充](https://shuita.xyz/sku/claude_pro) | `claude_pro` | ¥138 | ¥528 | 54 | $20 |
+| [Claude Max 5X 会员订阅](https://shuita.xyz/sku/claude_5x) | `claude_5x` | ¥780 | ¥1464.89 | 41 | $100 |
+| [Claude Max 20X 会员订阅](https://shuita.xyz/sku/claude_20x) | `claude_20x` | ¥1600 | ¥2400 | 40 | $200 |
+| [Claude Team 团队席位](https://shuita.xyz/sku/claude_team) | `claude_team` | ¥1030 | ¥1453.59 | 14 | $25 |
+| [Claude KYC 身份认证服务](https://shuita.xyz/sku/claude_kyc) | `claude_kyc` | ¥49.44 | ¥249.26 | 41 | — |
+| [Gemini Pro 正规月卡直充与代充](https://shuita.xyz/sku/gemini_pro) | `gemini_pro` | ¥95 | ¥407.2 | 68 | $19.99 |
+| [Gemini Ultra 会员账号](https://shuita.xyz/sku/gemini_ultra) | `gemini_ultra` | ¥62.23 | ¥1688 | 76 | $99.99 |
+| [Google Antigravity 反重力账号](https://shuita.xyz/sku/antigravity) | `antigravity` | ¥29 | ¥257.5 | 24 | — |
+| [SuperGrok / Grok Premium 会员](https://shuita.xyz/sku/grok_super) | `grok_super` | ¥124.63 | ¥289.43 | 46 | $30 |
+| [SuperGrok 15x 会员](https://shuita.xyz/sku/grok_super_15x) | `grok_super_15x` | ¥412.7 | ¥1028.97 | 41 | — |
+| [SuperGrok Heavy / Grok Ultra 会员](https://shuita.xyz/sku/grok_heavy) | `grok_heavy` | ¥650 | ¥2160 | 35 | $300 |
 | [Cursor Pro 会员账号](https://shuita.xyz/sku/cursor_pro) | `cursor_pro` | ¥35.69 | ¥298.7 | 11 | — |
-| [Muse AI 成品号（Muse 账号购买）](https://shuita.xyz/sku/muse_account) | `muse_account` | ¥0.19 | ¥49 | 55 | — |
-| [ChatGPT Team 短效账号](https://shuita.xyz/sku/gpt_team_short) | `gpt_team_short` | ¥1.41 | ¥33 | 35 | — |
+| [Cursor Ultra 会员账号](https://shuita.xyz/sku/cursor_ultra) | `cursor_ultra` | ¥947.6 | ¥1454.88 | 8 | — |
+| [Muse AI 成品号（Muse 账号购买）](https://shuita.xyz/sku/muse_account) | `muse_account` | ¥0.14 | ¥49 | 57 | — |
+| [ChatGPT Team 短效账号](https://shuita.xyz/sku/gpt_team_short) | `gpt_team_short` | ¥2.83 | ¥36.05 | 38 | — |
 | [ChatGPT Plus 共享拼车](https://shuita.xyz/sku/gpt_plus_shared) | `gpt_plus_shared` | ¥30.59 | ¥68 | 8 | — |
-| [ChatGPT Plus 半价直充](https://shuita.xyz/sku/gpt_plus_topup_half) | `gpt_plus_topup_half` | ¥55.8 | ¥82.4 | 35 | — |
-| [ChatGPT Team Business 管理员母号](https://shuita.xyz/sku/gpt_team_admin) | `gpt_team_admin` | ¥61.8 | ¥1061.05 | 22 | — |
-| [ChatGPT Pro 短质保成品号](https://shuita.xyz/sku/gpt_pro_short) | `gpt_pro_short` | ¥174.69 | ¥1800 | 15 | — |
-| [ChatGPT Plus 年卡账号](https://shuita.xyz/sku/gpt_plus_year) | `gpt_plus_year` | ¥1270 | ¥1599 | 30 | — |
-| [短效 Claude Pro 成品号](https://shuita.xyz/sku/claude_pro_short) | `claude_pro_short` | ¥105.14 | ¥360.5 | 12 | — |
-| [短效 / 促销渠道 Gemini Pro（3–18 个月与协议号）](https://shuita.xyz/sku/gemini_pro_short) | `gemini_pro_short` | ¥39.6 | ¥389 | 15 | — |
-| [Gemini Ultra 家庭组席位](https://shuita.xyz/sku/gemini_ultra_family) | `gemini_ultra_family` | ¥193.6 | ¥804.69 | 18 | — |
-| [SuperGrok 短效周卡账号](https://shuita.xyz/sku/grok_short) | `grok_short` | ¥1.07 | ¥46.2 | 15 | — |
-| [Grok Plus 会员](https://shuita.xyz/sku/grok_plus) | `grok_plus` | ¥49 | ¥98 | 54 | — |
+| [ChatGPT Team Business 管理员母号](https://shuita.xyz/sku/gpt_team_admin) | `gpt_team_admin` | ¥51.5 | ¥1061.05 | 22 | — |
+| [ChatGPT Plus 半价直充](https://shuita.xyz/sku/gpt_plus_topup_half) | `gpt_plus_topup_half` | ¥55.8 | ¥82.4 | 37 | — |
+| [ChatGPT Pro 短质保成品号](https://shuita.xyz/sku/gpt_pro_short) | `gpt_pro_short` | ¥174.69 | ¥1800 | 16 | — |
+| [ChatGPT Plus 年卡账号](https://shuita.xyz/sku/gpt_plus_year) | `gpt_plus_year` | ¥1277.2 | ¥1599 | 26 | — |
+| [短效 Claude Pro 成品号](https://shuita.xyz/sku/claude_pro_short) | `claude_pro_short` | ¥160 | ¥360.5 | 13 | — |
+| [短效 / 促销渠道 Gemini Pro（3–18 个月与协议号）](https://shuita.xyz/sku/gemini_pro_short) | `gemini_pro_short` | ¥30 | ¥389 | 29 | — |
+| [Gemini Ultra 家庭组席位](https://shuita.xyz/sku/gemini_ultra_family) | `gemini_ultra_family` | ¥193.6 | ¥319.3 | 13 | — |
+| [SuperGrok 短效周卡账号](https://shuita.xyz/sku/grok_short) | `grok_short` | ¥1.07 | ¥146.02 | 21 | — |
+| [Grok Plus 会员](https://shuita.xyz/sku/grok_plus) | `grok_plus` | ¥49 | ¥98 | 47 | — |
 | [Adobe Express Premium 年卡订阅](https://shuita.xyz/sku/adobe_express) | `adobe_express` | ¥2.1 | ¥99 | 10 | — |
 | [Notion AI 商业版会员](https://shuita.xyz/sku/notion_ai) | `notion_ai` | ¥5.45 | ¥409.43 | 12 | — |
-| [CapCut Pro 会员账号（支持 Seedance）](https://shuita.xyz/sku/capcut_pro) | `capcut_pro` | ¥5.67 | ¥25.16 | 18 | — |
+| [CapCut Pro 会员账号（支持 Seedance）](https://shuita.xyz/sku/capcut_pro) | `capcut_pro` | ¥5.67 | ¥25.16 | 19 | — |
 | [Kling 可灵 AI 国际版会员账号](https://shuita.xyz/sku/kling) | `kling` | ¥43.14 | ¥487.19 | 8 | — |
-| [Figma 教育认证专业版](https://shuita.xyz/sku/figma) | `figma` | ¥64.17 | ¥199 | 8 | — |
-| [Kiro Pro 会员账号](https://shuita.xyz/sku/kiro_pro) | `kiro_pro` | ¥103 | ¥319.3 | 17 | $20 |
+| [Kiro Pro 会员账号](https://shuita.xyz/sku/kiro_pro) | `kiro_pro` | ¥97.38 | ¥319.3 | 18 | $20 |
 | [即梦 Dreamina 会员积分号](https://shuita.xyz/sku/dreamina) | `dreamina` | ¥152.95 | ¥498 | 13 | — |
 | [Runway AI 会员充值](https://shuita.xyz/sku/runwayml) | `runwayml` | ¥260.81 | ¥721 | 8 | — |
 <!-- snapshot:end -->
