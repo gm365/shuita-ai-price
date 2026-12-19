@@ -274,6 +274,8 @@ MCP 负责查数据，Skill 负责解读：规格差异、报价口径和风险�
 | Claude 比价专区 | <https://shuita.xyz/c/claude> |
 | Gemini 比价专区 | <https://shuita.xyz/c/gemini> |
 | AI 中转站价格榜 | <https://shuita.xyz/relay> |
+| AI 中转站实测 MCP（`ai-relay-mcp`） | <https://github.com/gm365/shuita-ai-relay>（`npx -y ai-relay-mcp` · `xyz.shuita/ai-relay`） |
+| VS Code 中转站检测插件（RelayBench） | <https://github.com/gm365/relay-bench-vscode>（[在线版 /bench](https://shuita.xyz/bench)） |
 | 浏览器比价扩展 | <https://shuita.xyz/extension> |
 | MCP 接入文档 | <https://shuita.xyz/mcp> |
 | AI 站点摘要 | <https://shuita.xyz/llms.txt> |
