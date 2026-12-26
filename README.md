@@ -32,7 +32,7 @@
 - **Verified prices, not ads.** Prices come from the shops' own storefronts and count only in-stock items. Telegram broadcast prices are shown separately and marked unverified.
 - **The price you actually pay.** CNY price including the cheapest Alipay / WeChat payment fee, plus a separate USDT price when paying in crypto is cheaper.
 - **Daily price snapshot** of the main products is in the [中文 section](#每日行情快照) below (CNY, refreshed every morning).
-- **No API key, read-only.** Version 1.5.0 reads public query-style JSON slices from shuita.xyz (5-minute cache) and sends no user data.
+- **No API key, read-only.** Version 1.6.0 reads public summary feeds from shuita.xyz (5-minute cache) and sends no user data.
 
 ### Quick start
 
@@ -62,17 +62,17 @@ Instructions for agent-assisted installs are in [`llms-install.md`](llms-install
 | :--- | :--- | :--- |
 | `search_products` | keyword (English, Chinese or slang, e.g. "克劳德") | matching products with SKU, verified price range and shop count |
 | `get_lowest_price` | `sku` | lowest in-stock price, which shop has it, price range, product page |
-| `get_offers` | `sku`, optional `limit`, `include_out_of_stock` | per-shop offers: price incl. fees, USDT price, stock, **last-checked time**, shop link |
-| `get_price_trend` | `sku` | 30-day daily low, change %, period high and low |
-| `list_shops` | optional platform | shops ranked by listing count, with platform filtering |
+| `get_offers` | `sku`, optional `limit` (1–3), `include_out_of_stock` | top-3 verified offers: landed price incl. fees / USDT mode, stock status, shop link & full-list URL |
+| `get_price_trend` | `sku` | 7-day daily low, change %, period high/low (full 30-day chart on product page) |
+| `list_shops` | optional `limit` (1–10), `platform` | top-10 representative shops ranked by listing count |
 | `list_all_products` | sort by `price` / `hits` / `merchants` | the full product catalog |
 | `get_site_stats` | — | shop, bot, product and listing counts; last update time |
 
 Every tool returns readable Chinese text plus `structuredContent` (typed JSON) for agents. Prices are in CNY (¥).
 
-### Data endpoints (1.5.0+)
+### Data scope (1.6.0+)
 
-The server uses `/api/mcp/index.json` for the product catalog and site stats, `/api/mcp/shops.json` for the shop catalog, and `/api/mcp/sku/<SKU>.json` for offers and 30-day trends. It no longer parses product HTML or reads the legacy aggregate data files. Use the latest package; no API key is required.
+Version 1.6.0 focuses on lightweight summary responses for AI assistants: top-3 verified offers per SKU, 7-day lowest-price trends, and top-10 representative shops, each with direct links to the full real-time comparison pages on `shuita.xyz`. Local 5-minute cache; no API key required. Always use the latest package.
 
 ### Example
 
@@ -103,7 +103,7 @@ The server uses `/api/mcp/index.json` for the product catalog and site stats, `/
 | 价格口径 | 人民币到手价（标价 + 最便宜的支付宝 / 微信手续费），USDT 更便宜时另列 | 标价，结算时才看到手续费 |
 | 覆盖范围 | <!-- stats:zh:start -->254 家店铺、26600 件在售商品、70+ 种产品<!-- stats:zh:end --> | 看到哪家算哪家 |
 | 时效 | 每小时更新，每条报价标明「N 分钟前核验」 | 不知道价格是不是过期了 |
-| 历史走势 | 近 30 天每日可买最低价 | 无 |
+| 历史走势 | 近 7 天每日可买最低价摘要（详情页含 30 天完整走势） | 无 |
 
 ### 快速开始
 
@@ -230,9 +230,9 @@ MCP 负责查数据，Skill 负责解读：规格差异、报价口径和风险�
 | :--- | :--- |
 | `search_products` | 按关键词检索产品（支持中英文与俗称，如「克劳德」「反重力」），返回 SKU、店内价格区间与在售店铺数 |
 | `get_lowest_price` | 按 SKU 查询可买最低价、最低价来自哪家店与详情链接 |
-| `get_offers` | 按 SKU 列出各店报价：到手价、手续费、USDT 价、库存、**核验时间**与店铺链接 |
-| `get_price_trend` | 按 SKU 查询近 30 天每日可买最低价走势与涨跌幅 |
-| `list_shops` | 按在售商品数查看收录店铺，可按平台筛选 |
+| `get_offers` | 按 SKU 列出精选前 3 低价店铺：到手价、手续费 / USDT 付款提示、库存状态与店铺链接 |
+| `get_price_trend` | 按 SKU 查询近 7 天每日可买最低价走势与涨跌幅（完整 30 天见详情页） |
+| `list_shops` | 查看在售商品数前 10 家代表收录店铺，可按平台筛选 |
 | `list_all_products` | 按价格、广告热度或在售店铺数浏览全站品类 |
 | `get_site_stats` | 查看全站收录店铺数、商品总数及最近更新时间 |
 
@@ -267,7 +267,7 @@ MCP 负责查数据，Skill 负责解读：规格差异、报价口径和风险�
 - **可买最低价**：只统计公开有货店铺的店内实价并取最低值，与商品页「低至」一致。Telegram 群发价单独标为「广告宣称价」，不参与排序。
 - **到手价**：人民币付款的到手价（标价 + 该店人民币渠道里最便宜的支付手续费）。用 USDT 付更便宜时另给 USDT 价，只收 USDT 的店标「仅支持 USDT」。
 - **更新频率**：每天至少两轮全量巡检（北京时间约 8:30、20:30），链动小铺 6:00–0:00 每 3 小时一轮，各商品排名靠前的报价每小时复查。每条报价附核验时间。
-- **缓存与切片**：1.5.0 起读取 `shuita.xyz/api/mcp/` 下的产品目录、店铺目录和单 SKU 报价/走势切片，不再解析商品 HTML 或读取旧版聚合文件。本地缓存 5 分钟，建议始终使用最新版。
+- **数据摘要（1.6.0+）**：MCP 返回每个 SKU 精选前 3 低价店铺、近 7 天价格走势与前 10 家代表店铺，本地缓存 5 分钟；完整全量实时报价与 30 天走势可从返回链接直达主站详情页。建议始终使用最新版。
 - **中立性**：MCP 的报价只按库存和价格排序。网站上的推荐位单独标「赞助」，不进入 MCP 的排序，见[透明度说明](https://shuita.xyz/disclosure)。
 
 ### 常见问题

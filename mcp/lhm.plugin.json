@@ -2,7 +2,7 @@
   "author": "gm365",
   "authorUrl": "https://github.com/gm365",
   "category": "tools",
-  "description": "Live verified AI subscription price comparison across 160+ shops on shuita.xyz (ChatGPT, Claude, Gemini, Grok, Cursor). Updated hourly with CNY landed price (incl. fees), USDT pricing, 30-day trends, and 7 read-only structured tools via v1.5.0 query-style JSON slices. No API key needed.",
+  "description": "Verified AI subscription price comparison across 160+ shops on shuita.xyz (ChatGPT, Claude, Gemini, Grok, Cursor). Returns top-3 landed prices (incl. fees & USDT mode), 7-day trends, and 7 structured tools via v1.6.0. No API key needed.",
   "homepage": "https://shuita.xyz",
   "icon": "https://raw.githubusercontent.com/gm365/shuita-ai-price/main/assets/logo-400.png",
   "identifier": "gm365-shuita-ai-price",
@@ -273,8 +273,8 @@
     },
     {
       "name": "get_offers",
-      "title": "查看各店报价",
-      "description": "列出某个 AI 产品在各家店铺的报价，按「有货优先、再比到手价」排序：店名、人民币到手价（含支付手续费）、USDT 价、库存与店铺链接。用于回答「哪家店最便宜」「去哪买」。",
+      "title": "查看精选低价店铺（Top 3）",
+      "description": "列出某个 AI 产品有货优先、按到手价排序的精选前 3 家低价店铺：店名、到手价（含手续费 / USDT 付款提示）、库存状态与店铺链接；完整全量实时报价请点击返回的详情页查看。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -284,11 +284,11 @@
             "description": "产品 SKU 或名称，如 'claude_pro'、'gpt_plus_topup'"
           },
           "limit": {
-            "default": 5,
-            "description": "返回店铺数，默认 5，最多 20",
+            "default": 3,
+            "description": "返回精选店铺数，默认 3，最多 3",
             "type": "integer",
             "minimum": 1,
-            "maximum": 20
+            "maximum": 3
           },
           "include_out_of_stock": {
             "default": false,
@@ -407,8 +407,8 @@
     },
     {
       "name": "get_price_trend",
-      "title": "查询近 30 天价格走势",
-      "description": "查询某个 AI 产品近 30 天每天的可买最低价走势（与详情页走势图同口径），返回起止价格、最高最低点和涨跌幅。用于回答「最近是涨还是跌」「现在是不是低点」。",
+      "title": "查询近 7 天价格走势",
+      "description": "查询某个 AI 产品近 7 天每天的可买最低价走势（与详情页走势图同口径），返回起止价格、最高最低点和涨跌幅；完整 30 天走势图见详情页。用于回答「最近是涨还是跌」「现在是不是低点」。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -511,17 +511,17 @@
     },
     {
       "name": "list_shops",
-      "title": "列出收录店铺",
-      "description": "按在售商品数列出水獭收录的 AI 订阅店铺（卡网、独立站），可按平台筛选；返回店名、平台、在售商品数与水獭上的店铺页。",
+      "title": "列出代表收录店铺（Top 10）",
+      "description": "按在售商品数列出水獭收录的前 10 家代表性 AI 订阅店铺（卡网、独立站），可按平台筛选；完整店铺目录请访问 shuita.xyz/shops。",
       "inputSchema": {
         "type": "object",
         "properties": {
           "limit": {
             "default": 10,
-            "description": "返回数量，默认 10，最多 30",
+            "description": "返回数量，默认 10，最多 10",
             "type": "integer",
             "minimum": 1,
-            "maximum": 30
+            "maximum": 10
           },
           "platform": {
             "description": "按平台过滤，如 ldxp（链动小铺）、aisou、catfk、jrsoft（鲸软）、cardnet、dujiao_next；传错时会列出可选值",
@@ -747,5 +747,5 @@
       }
     }
   ],
-  "version": "1.5.0"
+  "version": "1.6.0"
 }

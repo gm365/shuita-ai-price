@@ -1,7 +1,7 @@
 {
   "name": "ai-price-mcp",
-  "version": "1.5.0",
-  "description": "MCP server for AI subscription price comparison — 70+ products across 130+ verified shops on shuita.xyz, with per-shop offers and 30-day price trends",
+  "version": "1.6.0",
+  "description": "MCP server for AI subscription price comparison — 80+ products across 160+ verified shops on shuita.xyz, with top-3 verified offers and 7-day price trends",
   "type": "module",
   "bin": {
     "ai-price-mcp": "dist/index.js"

@@ -9,7 +9,7 @@ Instructions for AI agents (Cline, Claude Code, Cursor, etc.) installing this MC
 - Requirements: Node.js 18 or later (`node -v`), plus `npx` (ships with npm)
 - API keys / environment variables: **none**. Do not ask the user for any key.
 - Do not clone or build this repository. The published npm package is the supported install path.
-- Network: the server fetches public static JSON slices under `https://shuita.xyz/api/mcp/` (product index, shop index, and one file per SKU; cached in memory for 5 minutes), identifying itself as `shuita-mcp/<version>`. Read-only; it sends no user data.
+- Network: the server fetches public read-only price summary feeds from `https://shuita.xyz` (cached in memory for 5 minutes) and sends no user data.
 
 ## Step 1: Check Node.js
 
@@ -55,9 +55,9 @@ After saving, the server should show as connected with these 7 tools:
 | :--- | :--- | :--- |
 | `search_products` | `query` (string, Chinese or English, e.g. `"Claude Pro"`), optional `limit` (1–30) | Find products, their in-shop price range, and how many shops have stock |
 | `get_lowest_price` | `sku` (string, e.g. `"claude_pro"`, `"gpt_plus_short"`) | Lowest verified in-stock price, which shop offers it, and the detail-page link for one SKU |
-| `get_offers` | `sku`, optional `limit` (1–20, default 5), `include_out_of_stock` (bool) | Per-shop offers, in stock first and sorted by landed RMB price, with fees, USDT price, stock and shop links |
-| `get_price_trend` | `sku` | Daily lowest buyable price over the last 30 days, with low/high and % change |
-| `list_shops` | `limit` (1–30, default 10), optional `platform` | Shops ranked by listing count |
+| `get_offers` | `sku`, optional `limit` (1–3, default 3), `include_out_of_stock` (bool) | Top-3 verified offers sorted by in-stock and landed price, with fees / USDT mode, stock status and shop links |
+| `get_price_trend` | `sku` | Daily lowest buyable price over the last 7 days, with low/high and % change (full 30-day chart on product page) |
+| `list_shops` | `limit` (1–10, default 10), optional `platform` | Top-10 representative shops ranked by listing count |
 | `list_all_products` | `sort` (`price` / `hits` / `merchants`), `has_price_only` (bool) | Browse every tracked product |
 | `get_site_stats` | none | Number of shops and products tracked, and when the data was last updated |
 

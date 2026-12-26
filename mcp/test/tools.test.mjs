@@ -9,12 +9,12 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const index = {
   schema_version: 1,
-  generated_at: "2026-11-16 14:00 UTC",
-  stats: { shops: 2, bots: 3, items: 42, updated: "2026-11-16 22:00" },
+  generated_at: "2026-12-26 06:00 UTC",
+  stats: { shops: 160, bots: 3, items: 4200, updated: "2026-12-26 14:00" },
   products: [
     {
       sku: "gpt_plus_topup", name: "ChatGPT Plus 月付直充", blurb: "Plus 月付直充", hits: 20,
-      min_price: 100, max_price: 120, merchants: 2, telegram_min: 80,
+      min_price: 96, max_price: 120, merchants: 42, telegram_min: 80,
     },
     {
       sku: "claude_pro", name: "Claude Pro", blurb: "克劳德 独享", hits: 10,
@@ -34,19 +34,19 @@ const gptSku = {
   sku: "gpt_plus_topup",
   shop_floors: [
     {
-      sku: "gpt_plus_topup", shop_token: "shop-a", platform: "catfk", price: 100,
-      list_price: 98, fee: 2, fee_channel: "支付宝", usdt_price: 96,
-      stock_status: "in_stock", stock_count: 4, checked_at: "2026-11-16 13:59 UTC",
+      sku: "gpt_plus_topup", shop_token: "shop-a", platform: "catfk", price: 96,
+      list_price: 98, fee: 2, fee_channel: "支付宝", pay_mode: "usdt", rmb_price: 100,
+      stock_status: "in_stock",
     },
     {
       sku: "gpt_plus_topup", shop_token: "shop-b", platform: "aisou", price: 120,
-      stock_status: "out", stock_count: 0, checked_at: "2026-11-16 13:58 UTC",
+      stock_status: "out",
     },
   ],
-  price_trend: [["11-15", 110], ["11-16", 100]],
+  price_trend: [["12-20", 110], ["12-26", 96]],
 };
 
-test("1.5.0 通过查询切片完成全部七个工具，保留输出并保持缓存", { timeout: 20_000 }, async () => {
+test("1.6.0 通过查询切片完成全部七个工具：Top 3 精选、USDT 口径、7 天走势并保持缓存", { timeout: 20_000 }, async () => {
   const requests = [];
   const fixture = http.createServer((req, res) => {
     const pathname = new URL(req.url, "http://fixture").pathname;
@@ -106,22 +106,25 @@ test("1.5.0 通过查询切片完成全部七个工具，保留输出并保持�
 
     const search = await call("search_products", { query: "克劳德" });
     assert.equal(search.structuredContent.products[0].sku, "claude_pro");
-    assert.equal(search.structuredContent.updated, "2026-11-16 22:00");
+    assert.equal(search.structuredContent.updated, "2026-12-26 14:00");
 
     const lowest = await call("get_lowest_price", { sku: "gpt_plus_topup" });
-    assert.equal(lowest.structuredContent.min_price, 100);
+    assert.equal(lowest.structuredContent.min_price, 96);
     assert.equal(lowest.structuredContent.cheapest.shop, "测试店 A");
     assert.equal(lowest.structuredContent.cheapest.fee, 2);
 
-    const offers = await call("get_offers", { sku: "gpt_plus_topup", limit: 5 });
-    assert.equal(offers.structuredContent.total, 1, "默认排除无货报价");
-    assert.equal(offers.structuredContent.offers[0].usdt_price, 96);
-    assert.equal(offers.structuredContent.offers[0].stock_count, 4);
+    const offers = await call("get_offers", { sku: "gpt_plus_topup", limit: 3 });
+    assert.equal(offers.structuredContent.total, 42, "total 应反映全站在售店铺数");
+    assert.equal(offers.structuredContent.offers.length, 1, "默认排除无货报价");
+    assert.equal(offers.structuredContent.offers[0].pay_mode, "usdt");
+    assert.equal(offers.structuredContent.offers[0].rmb_price, 100);
+    assert.match(offers.content[0].text, /USDT 付 · RMB ¥100/);
+    assert.match(offers.content[0].text, /查看全部 42 家实时报价/);
 
     const trend = await call("get_price_trend", { sku: "gpt_plus_topup" });
     assert.equal(trend.structuredContent.first, 110);
-    assert.equal(trend.structuredContent.last, 100);
-    assert.equal(trend.structuredContent.change_pct, -9.1);
+    assert.equal(trend.structuredContent.last, 96);
+    assert.equal(trend.structuredContent.change_pct, -12.7);
 
     const shopList = await call("list_shops", { platform: "catfk", limit: 10 });
     assert.equal(shopList.structuredContent.total, 1);
@@ -133,8 +136,8 @@ test("1.5.0 通过查询切片完成全部七个工具，保留输出并保持�
 
     const stats = await call("get_site_stats");
     assert.deepEqual(stats.structuredContent, {
-      shops: 2, bots: 3, skus: 2, skus_with_price: 2, items: 42,
-      updated: "2026-11-16 22:00", generated_at: "2026-11-16 14:00 UTC",
+      shops: 160, bots: 3, skus: 2, skus_with_price: 2, items: 4200,
+      updated: "2026-12-26 14:00", generated_at: "2026-12-26 06:00 UTC",
     });
 
     const missing = await call("get_offers", { sku: "not_in_catalog" });
@@ -146,7 +149,7 @@ test("1.5.0 通过查询切片完成全部七个工具，保留输出并保持�
     assert.equal(paths.filter((p) => p === "/api/mcp/index.json").length, 1, "站点目录使用 5 分钟缓存");
     assert.equal(paths.filter((p) => p === "/api/mcp/shops.json").length, 1, "店铺目录使用 5 分钟缓存");
     assert.equal(paths.filter((p) => p === "/api/mcp/sku/gpt_plus_topup.json").length, 1, "SKU 使用 5 分钟缓存");
-    assert.ok(requests.every((r) => r.ua === "shuita-mcp/1.5.0 (+https://shuita.xyz)"));
+    assert.ok(requests.every((r) => r.ua === "shuita-mcp/1.6.0 (+https://shuita.xyz)"));
   } finally {
     lines.close();
     child.kill();

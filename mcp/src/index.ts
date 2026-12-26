@@ -3,13 +3,8 @@
 /**
  * ai-price-mcp — 水獭 AI 订阅比价 MCP Server
  *
- * 在本地运行，从 shuita.xyz 的查询式静态 JSON 切片读取数据：
- *   - /api/mcp/index.json：产品目录、店内价格区间、站点统计与更新时间
- *   - /api/mcp/shops.json：店铺目录
- *   - /api/mcp/sku/<sku>.json：各店报价（shop_floors）与 30 天走势（price_trend）
- * 本地缓存 5 分钟，无需 API Key。
- *
- * User-Agent 固定为 `shuita-mcp/<版本> (+https://shuita.xyz)`（1.3.0 起），改动前先和站点维护者确认。
+ * 在本地运行，从 shuita.xyz 读取公开比价行情摘要（产品目录、Top 3 低价报价、近 7 天走势与代表店铺），
+ * 本地缓存 5 分钟，无需 API Key。完整实时全量报价与历史走势请访问 https://shuita.xyz。
  *
  * 用法：
  *   npx -y ai-price-mcp
@@ -23,7 +18,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
-const VERSION = "1.5.0";
+const VERSION = "1.6.0";
 // 测试可用 AI_PRICE_SITE 指向本地 fixture；生产缺省始终为官方站点。
 const SITE = (process.env.AI_PRICE_SITE || "https://shuita.xyz").replace(/\/$/, "");
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 分钟缓存（站点每小时更新）
@@ -65,21 +60,23 @@ interface ShopsData {
 
 type StockStatus = "in_stock" | "unknown" | "out";
 
-/** /api/mcp/sku/<sku>.json 的 shop_floors：每家店在该 SKU 下的最低报价 */
+/** /api/mcp/sku/<sku>.json 的 shop_floors：该 SKU 下有货优先前 3 家低价店铺报价 */
 interface ShopFloor {
   shop_token: string;
   shop_name?: string;
   platform: string;
   sku: string;
-  price: number; // 到手价：标价 + 人民币渠道最便宜的支付手续费
+  price: number; // 到手价（人民币标价+最低手续费，或更低时的 USDT 到手价）
   list_price?: number;
   fee?: number;
   fee_channel?: string;
+  pay_mode?: "rmb" | "usdt";
+  rmb_price?: number;
   usdt_price?: number;
   usdt_only?: boolean;
-  stock_count: number | null;
+  stock_count?: number | null;
   stock_status: StockStatus;
-  checked_at: string | null;
+  checked_at?: string | null;
 }
 
 interface SkuSlice {
@@ -280,6 +277,8 @@ interface Offer {
   list_price?: number;
   fee?: number;
   fee_channel?: string;
+  pay_mode?: "rmb" | "usdt";
+  rmb_price?: number;
   usdt_price?: number;
   usdt_only?: boolean;
   stock: StockStatus;
@@ -303,6 +302,8 @@ function toOffers(data: SiteData, floors: ShopFloor[], includeOut: boolean): Off
         shop_page: `${SITE}/shop/${encodeURIComponent(f.shop_token)}`,
       };
       if (f.fee) Object.assign(offer, { list_price: f.list_price, fee: f.fee, fee_channel: f.fee_channel });
+      if (f.pay_mode) offer.pay_mode = f.pay_mode;
+      if (f.rmb_price != null) offer.rmb_price = f.rmb_price;
       if (f.usdt_price != null) offer.usdt_price = f.usdt_price;
       if (f.usdt_only) offer.usdt_only = true;
       if (f.stock_status === "in_stock" && f.stock_count != null) offer.stock_count = f.stock_count;
@@ -324,10 +325,15 @@ function agoLabel(checked: string | undefined, now = Date.now()): string {
 
 function offerLine(o: Offer, i: number): string {
   const ago = agoLabel(o.checked_at);
+  const payHint = o.usdt_only
+    ? "仅支持 USDT"
+    : o.pay_mode === "usdt"
+      ? (o.rmb_price != null ? `USDT 付 · RMB ${yuan(o.rmb_price)}` : "USDT 付")
+      : null;
   const extras = [
-    o.usdt_only ? "仅支持 USDT" : null,
+    payHint,
     o.fee ? `标价 ${yuan(o.list_price)} + ${o.fee_channel ?? "支付"}手续费 ${yuan(o.fee)}` : null,
-    o.usdt_price != null ? `USDT 付 ${yuan(o.usdt_price)}` : null,
+    o.usdt_price != null && !payHint ? `USDT 付 ${yuan(o.usdt_price)}` : null,
     o.stock_count != null ? `库存 ${o.stock_count}` : STOCK_LABEL[o.stock],
     ago ? `${ago}核验` : null,
   ].filter(Boolean);
@@ -383,11 +389,13 @@ const offerShape = z.object({
   shop: z.string(),
   shop_token: z.string(),
   platform: z.string(),
-  price: z.number().describe("人民币到手价（标价 + 支付手续费）"),
+  price: z.number().describe("最优到手价（人民币标价 + 支付手续费，或更便宜时的 USDT 到手价）"),
   list_price: z.number().optional(),
   fee: z.number().optional(),
   fee_channel: z.string().optional(),
-  usdt_price: z.number().optional().describe("用 USDT 付款时的价格（比人民币便宜时才有）"),
+  pay_mode: z.enum(["rmb", "usdt"]).optional().describe("当前最优到手价对应的付款方式"),
+  rmb_price: z.number().optional().describe("当 pay_mode 为 usdt 时的人民币到手价对照"),
+  usdt_price: z.number().optional().describe("兼容旧口径的 USDT 价格字段"),
   usdt_only: z.boolean().optional().describe("该店只收 USDT"),
   stock: z.enum(["in_stock", "unknown", "out"]),
   stock_count: z.number().optional(),
@@ -502,7 +510,7 @@ server.registerTool(
         : ["💰 暂无店内核验价"]),
       ...(summary.telegram_min != null ? [`📣 Telegram 广告宣称价：${yuan(summary.telegram_min)} 起（仅供参考，未核验）`] : []),
       "",
-      `更多店铺报价：get_offers("${summary.sku}")；近 30 天走势：get_price_trend("${summary.sku}")`,
+      `精选前 3 低价店铺：get_offers("${summary.sku}")；近期走势：get_price_trend("${summary.sku}")`,
       `🔗 详情页：${SITE}/sku/${summary.sku}`,
       `📅 数据更新：${data.index.stats.updated}`,
     ];
@@ -520,18 +528,18 @@ server.registerTool(
 server.registerTool(
   "get_offers",
   {
-    title: "查看各店报价",
+    title: "查看精选低价店铺（Top 3）",
     description:
-      "列出某个 AI 产品在各家店铺的报价，按「有货优先、再比到手价」排序：店名、人民币到手价（含支付手续费）、USDT 价、库存与店铺链接。用于回答「哪家店最便宜」「去哪买」。",
+      "列出某个 AI 产品有货优先、按到手价排序的精选前 3 家低价店铺：店名、到手价（含手续费 / USDT 付款提示）、库存状态与店铺链接；完整全量实时报价请点击返回的详情页查看。",
     inputSchema: {
       sku: z.string().min(1).describe("产品 SKU 或名称，如 'claude_pro'、'gpt_plus_topup'"),
-      limit: z.number().int().min(1).max(20).default(5).describe("返回店铺数，默认 5，最多 20"),
+      limit: z.number().int().min(1).max(3).default(3).describe("返回精选店铺数，默认 3，最多 3"),
       include_out_of_stock: z.boolean().default(false).describe("是否包含明确无货的店铺，默认不包含"),
     },
     outputSchema: {
       sku: z.string(),
       name: z.string(),
-      total: z.number().describe("符合条件的店铺总数"),
+      total: z.number().describe("全站在售店铺数（无汇总时退回当前切片条数）"),
       offers: z.array(offerShape),
       url: z.string(),
       updated: z.string(),
@@ -545,19 +553,20 @@ server.registerTool(
 
     const all = toOffers(data, (await fetchSkuSlice(summary.sku)).shop_floors, include_out_of_stock);
     const offers = all.slice(0, limit);
+    const total = summary.merchants != null && summary.merchants >= all.length ? summary.merchants : all.length;
     const url = `${SITE}/sku/${summary.sku}`;
     const updated = data.index.stats.updated;
-    const structured = { sku: summary.sku, name: summary.name, total: all.length, offers, url, updated };
+    const structured = { sku: summary.sku, name: summary.name, total, offers, url, updated };
     if (offers.length === 0) {
       return textResult(`「${summary.name}」目前没有可买的店铺报价。详情页：${url}`, structured);
     }
     const text = [
-      `🏪 ${summary.name}（${summary.sku}）共 ${all.length} 家店铺报价，前 ${offers.length} 家（有货优先，按人民币到手价排序）：`,
+      `🏪 ${summary.name}（${summary.sku}）全站共 ${total} 家店铺在售，精选最低价前 ${offers.length} 家（有货优先，按到手价排序）：`,
       "",
       offers.map(offerLine).join("\n"),
       "",
-      "价格为店内核验的到手价（含支付手续费）。不同店铺的交付方式与质保差异较大，下单前请进店核对商品说明。",
-      `🔗 全部报价：${url}`,
+      "价格为店内核验到手价（含支付手续费）。不同店铺的交付方式与质保差异较大，下单前请进店核对商品说明。",
+      `🔗 查看全部 ${total} 家实时报价与库存：${url}`,
       `📅 数据更新：${updated}`,
     ].join("\n");
     return textResult(text, structured);
@@ -569,9 +578,9 @@ server.registerTool(
 server.registerTool(
   "get_price_trend",
   {
-    title: "查询近 30 天价格走势",
+    title: "查询近 7 天价格走势",
     description:
-      "查询某个 AI 产品近 30 天每天的可买最低价走势（与详情页走势图同口径），返回起止价格、最高最低点和涨跌幅。用于回答「最近是涨还是跌」「现在是不是低点」。",
+      "查询某个 AI 产品近 7 天每天的可买最低价走势（与详情页走势图同口径），返回起止价格、最高最低点和涨跌幅；完整 30 天走势图见详情页。用于回答「最近是涨还是跌」「现在是不是低点」。",
     inputSchema: {
       sku: z.string().min(1).describe("产品 SKU 或名称，如 'claude_pro'、'gpt_plus_topup'"),
     },
@@ -610,7 +619,6 @@ server.registerTool(
     const dateOf = (v: number) => points.find((p) => p.price === v)!.date;
     const trend =
       change_pct == null ? "" : change_pct > 0 ? `，上涨 ${change_pct}%` : change_pct < 0 ? `，下跌 ${-change_pct}%` : "，持平";
-    // 只列出价格变化的日子，避免 30 行重复数字
     const changes = points.filter((p, i) => i === 0 || i === points.length - 1 || p.price !== points[i - 1].price);
     const text = [
       `📈 ${summary.name}（${summary.sku}）近 ${points.length} 天可买最低价走势`,
@@ -620,7 +628,7 @@ server.registerTool(
       "",
       `价格变动：${changes.map((p) => `${p.date} ${yuan(p.price)}`).join("，")}`,
       "",
-      `🔗 走势图：${url}`,
+      `🔗 完整 30 天走势图：${url}`,
     ].join("\n");
     return textResult(text, { ...base, first, last, low, high, change_pct });
   }),
@@ -631,11 +639,11 @@ server.registerTool(
 server.registerTool(
   "list_shops",
   {
-    title: "列出收录店铺",
+    title: "列出代表收录店铺（Top 10）",
     description:
-      "按在售商品数列出水獭收录的 AI 订阅店铺（卡网、独立站），可按平台筛选；返回店名、平台、在售商品数与水獭上的店铺页。",
+      "按在售商品数列出水獭收录的前 10 家代表性 AI 订阅店铺（卡网、独立站），可按平台筛选；完整店铺目录请访问 shuita.xyz/shops。",
     inputSchema: {
-      limit: z.number().int().min(1).max(30).default(10).describe("返回数量，默认 10，最多 30"),
+      limit: z.number().int().min(1).max(10).default(10).describe("返回数量，默认 10，最多 10"),
       platform: z
         .string()
         .optional()
@@ -676,8 +684,9 @@ server.registerTool(
     }));
     const lines = rows.map((s, i) => `${i + 1}. ${s.name}\n   平台：${s.platform} | 在售商品：${s.item_count}\n   店铺：${s.shop_page}`);
     const updated = data.index.stats.updated;
+    const totalAll = data.index.stats.shops;
     return textResult(
-      `共 ${filtered.length} 家店铺${key ? `（${key} 平台）` : ""}，按在售商品数排序前 ${rows.length} 家：\n\n${lines.join("\n\n")}\n\n🔗 完整列表：${SITE}/shops\n📅 ${updated}`,
+      `全站收录 ${totalAll} 家店铺${key ? `（${key} 平台代表店 ${filtered.length} 家）` : ""}，精选在售商品数前 ${rows.length} 家代表店铺：\n\n${lines.join("\n\n")}\n\n🔗 浏览全部 ${totalAll} 家店铺目录：${SITE}/shops\n📅 ${updated}`,
       { total: filtered.length, platforms, shops: rows, updated },
     );
   }),
